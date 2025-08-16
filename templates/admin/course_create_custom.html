@@ -1,0 +1,43 @@
+{% extends 'admin/model/create.html' %}
+
+{% block body %}
+  {{ super() }}
+{% endblock %}
+
+{% block tail %}
+  {{ super() }}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const teacherSelect = document.querySelector('#teacher');
+      const subjectSelect = document.querySelector('#subject_name');
+
+      function updateSubjects() {
+        const teacherId = teacherSelect.value;
+        if (!teacherId) return;
+
+        // طلب المواد الخاصة بالمدرس من الـ API
+        fetch(`/api/teacher_subjects/${teacherId}`)
+          .then(response => response.json())
+          .then(subjects => {
+            // مسح الخيارات القديمة
+            subjectSelect.innerHTML = '';
+            
+            // إضافة الخيارات الجديدة
+            subjects.forEach(subject => {
+              const option = document.createElement('option');
+              option.value = subject;
+              option.textContent = subject;
+              subjectSelect.appendChild(option);
+            });
+          });
+      }
+
+      // عند تغيير المدرس، قم بتحديث المواد
+      teacherSelect.addEventListener('change', updateSubjects);
+      // قم بالتحديث عند تحميل الصفحة أيضًا
+      if (teacherSelect.value) {
+        updateSubjects();
+      }
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+{% block title %}الرئيسية{% endblock %}
+{% block content %}
+
+<section class="hero">
+    <h1>أفضل شرح للمناهج التعليمية</h1>
+    <p>انضم الآن وابدأ رحلتك نحو التفوق الدراسي مع أفضل المعلمين.</p>
+    <a href="{{ url_for('list_courses') }}" class="cta-btn">تصفح الكورسات</a>
+</section>
+
+<section class="teacher-filter-section">
+    <h2>اختر المدرسين</h2>
+    <div class="curved-line">
+        <svg width="200" height="20" viewBox="0 0 200 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 10 10 Q 100 30 190 10" stroke="#3498db" stroke-width="3" fill="transparent" />
+        </svg>
+    </div>
+    
+    {% if teachers %}
+    <div class="teachers-grid">
+        {% for teacher in teachers %}
+        <div class="teacher-card">
+            <div class="teacher-photo">
+                <img src="{{ url_for('uploaded_file', filename=teacher.photo or 'default_teacher.png') }}" alt="{{ teacher.name }}">
+            </div>
+            <h4>{{ teacher.name }}</h4>
+            <p>{{ teacher.subjects_taught.split(',')[0] }}</p>
+            <a href="{{ url_for('teacher_courses', teacher_id=teacher.id) }}" class="teacher-courses-btn">
+                عرض الكورسات
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="courses-section">
+    <h2>أقسام المنصة</h2>
+    <div class="courses-grid">
+        <div class="course-card">
+            <h3>الصف الأول الثانوي</h3>
+            <p>شرح كامل ومبسط لمناهج الصف الأول الثانوي.</p>
+            <a href="{{ url_for('list_courses', grade='الصف الأول الثانوي') }}">عرض الكورسات</a>
+        </div>
+        <div class="course-card">
+            <h3>الصف الثاني الثانوي</h3>
+            <p>مراجعات نهائية وتدريبات مكثفة لطلاب الصف الثاني.</p>
+            <a href="{{ url_for('list_courses', grade='الصف الثاني الثانوي') }}">عرض الكورسات</a>
+        </div>
+        <div class="course-card">
+            <h3>الصف الثالث الثانوي</h3>
+            <p>تأهيل شامل لامتحانات الثانوية العامة مع أقوى المراجعات.</p>
+            <a href="{{ url_for('list_courses', grade='الصف الثالث الثانوي') }}">عرض الكورسات</a>
+        </div>
+    </div>
+</section>
+
+<section class="suggested-courses-section">
+    <h2>كورساتنا المقترحة</h2>
+    <div class="curved-line">
+        <svg width="200" height="20" viewBox="0 0 200 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 10 10 Q 100 30 190 10" stroke="#3498db" stroke-width="3" fill="transparent" />
+        </svg>
+    </div>
+
+    <div class="suggested-courses-grid">
+        {% if latest_courses %}
+            {% for course in latest_courses %}
+            <div class="pro-course-card">
+                <div class="card-image">
+                    <img src="{{ url_for('uploaded_file', filename=course.thumbnail) }}" alt="{{ course.title }}">
+                </div>
+                <div class="card-content">
+                    <h3>{{ course.title }}</h3>
+                    <p class="card-description">{{ course.grade }}{% if course.branch %} - {{ course.branch }}{% endif %}</p>
+                    
+                    {% if course.is_paid %}
+                        <a href="{{ url_for('course_details', course_id=course.id) }}" class="enroll-btn">عرض التفاصيل</a>
+                    {% else %}
+                        <form action="{{ url_for('enroll', course_id=course.id) }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="enroll-btn view-btn">اشترك مجاناً</button>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <span class="footer-item">
+                        {% if course.is_paid %}
+                            {{ course.price }} جنيه
+                        {% else %}
+                            <strong>مجاني</strong>
+                        {% endif %}
+                    </span>
+                    <span class="footer-item">
+                        +{{ course.enrolled_users|length }} طالب
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: white; grid-column: 1 / -1;">لا توجد كورسات مقترحة حاليًا.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
